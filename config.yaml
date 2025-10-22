@@ -1,0 +1,44 @@
+# Marketing Materials QA - Exception Rules Configuration
+
+exceptions:
+  # Company taglines that should never be flagged
+  company_taglines:
+    - "Healthier, Longer, Better Lives"
+    - "Healthier Longer Better Lives"
+
+  # Company entity names and abbreviations
+  company_entities:
+    - "AIA Financial Advisers Private Limited"
+    - "AIA Singapore Private Limited"
+    - "AIA FA Persons"
+    - "AIA Financial Advisers"
+
+  # Regulatory text patterns (regex)
+  regulatory_patterns:
+    - pattern: ".*\\(Reg\\.\\s*No\\.\\s*\\d{9}[A-Z]\\)"
+      description: "Singapore company registration format"
+    - pattern: ".*RNF:\\s*[A-Z0-9]+"
+      description: "Representative name format"
+    - pattern: ".*of\\s+RNF:\\s*[A-Z0-9]+"
+      description: "Representative name format with 'of'"
+
+  # Words to add to dictionary (not spelling errors)
+  dictionary_additions:
+    - "mins"
+    - "sec"
+
+# Rules to ignore (minor/stylistic issues)
+ignore_rules:
+  - "comma_placement"
+  - "extra_spaces"
+  - "minor_fragments"
+  - "short_forms"
+  - "stray_quotes"
+  - "greek_latin_differences"
+  - "minor_subject_verb_agreement"
+
+# Gemini model configuration
+gemini_config:
+  model: "gemini-1.5-flash"
+  temperature: 0.1
+  max_tokens: 4096

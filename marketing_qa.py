@@ -220,31 +220,36 @@ class MarketingQAPipeline(dspy.Module):
         self.grammar_checker = dspy.ChainOfThought(GrammarCheckerSignature)
         self.syntax_checker = dspy.ChainOfThought(SyntaxCheckerSignature)
 
-    def forward(self, image_path: str) -> Dict[str, Any]:
+    def forward(self, image_path: str, verbose: bool = True) -> Dict[str, Any]:
         """
         Process an image and return quality check results
 
         Args:
             image_path: Path to the marketing material image
+            verbose: Whether to print progress messages
 
         Returns:
             Dictionary with error report
         """
         # Convert image path to DSPy Image object
-        print(f"Processing image: {image_path}...")
+        if verbose:
+            print(f"Processing image: {image_path}...")
         dspy_image = dspy.Image.from_file(image_path)
 
         # Step 1: Check for spelling errors
-        print("Checking spelling...")
+        if verbose:
+            print("Checking spelling...")
         try:
             spelling_result = self.spelling_checker(marketing_image=dspy_image)
             spelling_errors = self._convert_spelling_errors(spelling_result.result)
         except Exception as e:
-            print(f"Warning: Spelling check failed: {e}")
+            if verbose:
+                print(f"Warning: Spelling check failed: {e}")
             spelling_errors = []
 
         # Step 2: Check for grammar errors
-        print("Checking grammar...")
+        if verbose:
+            print("Checking grammar...")
         try:
             ignore_rules = ", ".join(self.config['ignore_rules'])
             grammar_result = self.grammar_checker(
@@ -253,16 +258,19 @@ class MarketingQAPipeline(dspy.Module):
             )
             grammar_errors = self._convert_grammar_errors(grammar_result.result)
         except Exception as e:
-            print(f"Warning: Grammar check failed: {e}")
+            if verbose:
+                print(f"Warning: Grammar check failed: {e}")
             grammar_errors = []
 
         # Step 3: Check for syntax errors
-        print("Checking syntax...")
+        if verbose:
+            print("Checking syntax...")
         try:
             syntax_result = self.syntax_checker(marketing_image=dspy_image)
             syntax_errors = self._convert_syntax_errors(syntax_result.result)
         except Exception as e:
-            print(f"Warning: Syntax check failed: {e}")
+            if verbose:
+                print(f"Warning: Syntax check failed: {e}")
             syntax_errors = []
 
         # Step 4: Filter out exceptions
@@ -348,13 +356,14 @@ class MarketingQAPipeline(dspy.Module):
         }
 
 
-def check_marketing_material(image_path: str, config_path: str = "config.yaml") -> Dict[str, Any]:
+def check_marketing_material(image_path: str, config_path: str = "config.yaml", verbose: bool = True) -> Dict[str, Any]:
     """
     Main function to check a marketing material image
 
     Args:
         image_path: Path to the image file
         config_path: Path to configuration file
+        verbose: Whether to print progress messages (default: True)
 
     Returns:
         Error report dictionary
@@ -381,7 +390,7 @@ def check_marketing_material(image_path: str, config_path: str = "config.yaml") 
     pipeline = MarketingQAPipeline(config_path)
 
     # Run quality check
-    report = pipeline.forward(image_path)
+    report = pipeline.forward(image_path, verbose=verbose)
 
     return report
 
@@ -390,51 +399,65 @@ if __name__ == "__main__":
     # Example usage
     import sys
 
+    # Check for --verbose or -v flag
+    verbose = "--verbose" in sys.argv or "-v" in sys.argv
+    if verbose:
+        sys.argv = [arg for arg in sys.argv if arg not in ["--verbose", "-v"]]
+
     if len(sys.argv) < 2:
-        print("Usage: python marketing_qa.py <image_path>")
+        print("Usage: python marketing_qa.py <image_path> [--verbose]")
+        print("\nOptions:")
+        print("  --verbose, -v    Show detailed console output")
+        print("\nDefault: Only saves to JSON file (quiet mode)")
         sys.exit(1)
 
     image_path = sys.argv[1]
 
     if not os.path.exists(image_path):
-        print(f"Error: File not found: {image_path}")
+        print(f"❌ Error: File not found: {image_path}")
         sys.exit(1)
 
-    print(f"\n{'='*60}")
-    print(f"Marketing Material Quality Check - V1")
-    print(f"{'='*60}\n")
-
-    # Run the check
-    report = check_marketing_material(image_path)
-
-    # Print results
-    print(f"\n{'='*60}")
-    print(f"REPORT: {report['file_name']}")
-    print(f"{'='*60}\n")
-
-    print(f"Total Errors Found: {report['total_errors']}")
-    print(f"  - Spelling: {report['error_summary']['spelling_errors']}")
-    print(f"  - Grammar:  {report['error_summary']['grammar_errors']}")
-    print(f"  - Syntax:   {report['error_summary']['syntax_errors']}")
-    print()
-
-    if report['total_errors'] > 0:
-        print("Detailed Errors:")
-        print("-" * 60)
-        for i, error in enumerate(report['errors'], 1):
-            print(f"\n{i}. [{error['type'].upper()}] {error['severity'].upper()}")
-            print(f"   Found: {error['found_text']}")
-            print(f"   Suggestion: {error['suggestion']}")
-            print(f"   Context: {error['context']}")
-            print(f"   Confidence: {error['confidence_score']:.0%}")
-    else:
-        print("No errors found!")
-
-    print(f"\n{'='*60}\n")
+    # Run the check (pass verbose flag)
+    report = check_marketing_material(image_path, verbose=verbose)
 
     # Save report to JSON
     output_file = f"report_{Path(image_path).stem}.json"
     with open(output_file, 'w') as f:
         json.dump(report, f, indent=2)
 
-    print(f"Full report saved to: {output_file}")
+    # Print summary (always shown, even in quiet mode)
+    if verbose:
+        # Verbose mode - show everything
+        print(f"\n{'='*60}")
+        print(f"Marketing Material Quality Check - V1")
+        print(f"{'='*60}\n")
+
+        print(f"Processing: {image_path}")
+        print(f"\n{'='*60}")
+        print(f"REPORT: {report['file_name']}")
+        print(f"{'='*60}\n")
+
+        print(f"Total Errors Found: {report['total_errors']}")
+        print(f"  - Spelling: {report['error_summary']['spelling_errors']}")
+        print(f"  - Grammar:  {report['error_summary']['grammar_errors']}")
+        print(f"  - Syntax:   {report['error_summary']['syntax_errors']}")
+        print()
+
+        if report['total_errors'] > 0:
+            print("Detailed Errors:")
+            print("-" * 60)
+            for i, error in enumerate(report['errors'], 1):
+                print(f"\n{i}. [{error['type'].upper()}] {error['severity'].upper()}")
+                print(f"   Found: {error['found_text']}")
+                print(f"   Suggestion: {error['suggestion']}")
+                print(f"   Context: {error['context']}")
+                print(f"   Confidence: {error['confidence_score']:.0%}")
+        else:
+            print("✅ No errors found!")
+
+        print(f"\n{'='*60}\n")
+        print(f"Full report saved to: {output_file}")
+    else:
+        # Quiet mode - just show summary
+        status = "✅" if report['total_errors'] == 0 else "❌"
+        print(f"{status} {report['file_name']}: {report['total_errors']} errors → {output_file}")

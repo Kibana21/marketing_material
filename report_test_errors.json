@@ -1,0 +1,38 @@
+{
+  "file_name": "test_errors.jpg",
+  "total_errors": 3,
+  "error_summary": {
+    "spelling_errors": 2,
+    "grammar_errors": 1,
+    "syntax_errors": 0
+  },
+  "errors": [
+    {
+      "type": "spelling",
+      "severity": "high",
+      "location": "Document",
+      "found_text": "Campain",
+      "suggestion": "Campaign",
+      "context": "Marketing Campain 2024",
+      "confidence_score": 0.9
+    },
+    {
+      "type": "spelling",
+      "severity": "high",
+      "location": "Document",
+      "found_text": "exclusvie",
+      "suggestion": "exclusive",
+      "context": "Join us for an exclusvie offer.",
+      "confidence_score": 0.9
+    },
+    {
+      "type": "grammar",
+      "severity": "medium",
+      "location": "Document",
+      "found_text": "We is",
+      "suggestion": "We are",
+      "context": "We is excited to announce our new product!",
+      "confidence_score": 0.85
+    }
+  ]
+}

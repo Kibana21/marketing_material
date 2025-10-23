@@ -10,11 +10,20 @@
 # Activate virtual environment
 source .venv/bin/activate
 
-# Check your marketing image
+# Check your marketing image (quiet mode - just saves to JSON)
 python marketing_qa.py material/your_image.jpg
+
+# Or use verbose mode to see details in console
+python marketing_qa.py material/your_image.jpg --verbose
 ```
 
-**That's it!** You'll get a detailed error report in console and as JSON.
+**Quiet Mode (Default):**
+```
+❌ test_errors.jpg: 3 errors → report_test_errors.json
+```
+
+**Verbose Mode:**
+Shows detailed console output with all errors and suggestions.
 
 ---
 
@@ -143,23 +152,40 @@ exceptions:
 ## 🎯 Usage Examples
 
 ### Command Line
+
+**Quiet Mode (Recommended):**
 ```bash
 python marketing_qa.py material/brochure.jpg
+# Output: ❌ brochure.jpg: 3 errors → report_brochure.json
+```
+
+**Verbose Mode:**
+```bash
+python marketing_qa.py material/brochure.jpg --verbose
+# Shows full error details in console
 ```
 
 ### Python Code
+
+**Quiet Mode:**
 ```python
 from marketing_qa import check_marketing_material
 
-report = check_marketing_material("image.jpg")
+report = check_marketing_material("image.jpg", verbose=False)
 if report['total_errors'] == 0:
     print("✅ Ready to publish!")
+```
+
+**Verbose Mode:**
+```python
+report = check_marketing_material("image.jpg", verbose=True)
+# Prints progress messages
 ```
 
 ### Batch Processing
 ```bash
 for file in material/*.jpg; do
-    python marketing_qa.py "$file"
+    python marketing_qa.py "$file"  # Quiet mode for batch
 done
 ```
 
@@ -197,7 +223,9 @@ This one change eliminated all hallucination issues!
 
 | Task | Command |
 |------|---------|
-| Check image | `python marketing_qa.py image.jpg` |
+| Check image (quiet) | `python marketing_qa.py image.jpg` |
+| Check image (verbose) | `python marketing_qa.py image.jpg --verbose` |
+| Batch check | `for f in material/*.jpg; do python marketing_qa.py "$f"; done` |
 | Run examples | `python example_usage.py` |
 | View config | `cat config.yaml` |
 | Check report | `cat report_*.json` |
